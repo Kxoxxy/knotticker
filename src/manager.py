@@ -553,10 +553,8 @@ class ManagerWindow:
         def autosave():
             for sticker_id, window in list(self.open_windows.items()):
                 try:
-                    sticker = window.sticker_data
-                    sticker['x'] = window.window.winfo_x()
-                    sticker['y'] = window.window.winfo_y()
-                    self.on_sticker_update(sticker)
+                    window.capture_geometry()
+                    self.on_sticker_update(window.sticker_data)
                 except:
                     pass
             self.root.after(5000, autosave)

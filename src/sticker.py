@@ -189,6 +189,7 @@ class StickerWindow:
         grip.pack(side=tk.RIGHT, padx=(0, 4))
         grip.bind("<ButtonPress-1>", self.resize_start)
         grip.bind("<B1-Motion>", self.resize_drag)
+        grip.bind("<ButtonRelease-1>", lambda e: self.save_to_file())
         self.bar_frames.append(grip)
         self.grip = grip
 
@@ -516,7 +517,14 @@ class StickerWindow:
             self.window.after_cancel(self.auto_save_id)
         self.auto_save_id = self.window.after(1000, self.save_to_file)
 
+    def capture_geometry(self):
+        self.sticker_data['x'] = self.window.winfo_x()
+        self.sticker_data['y'] = self.window.winfo_y()
+        self.sticker_data['width'] = self.window.winfo_width()
+        self.sticker_data['height'] = self.window.winfo_height()
+
     def save_to_file(self):
+        self.capture_geometry()
         self.sticker_data['text'] = self.text_widget.get("1.0", tk.END).rstrip('\n')
         self.sticker_data['styles'] = self.collect_styles()
         self.auto_save_id = None
@@ -541,10 +549,6 @@ class StickerWindow:
     def on_closing(self):
         if self.auto_save_id:
             self.window.after_cancel(self.auto_save_id)
-        self.sticker_data['x'] = self.window.winfo_x()
-        self.sticker_data['y'] = self.window.winfo_y()
-        self.sticker_data['width'] = self.window.winfo_width()
-        self.sticker_data['height'] = self.window.winfo_height()
         self.save_to_file()
         self.on_close_callback(self.sticker_data['id'])
         self.window.destroy()
