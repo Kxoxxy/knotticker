@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from manager import ManagerWindow
 from single_instance import SingleInstance
 from storage import DATA_FILE
+import word_nav
 
 APP_ID = "Knotticker.StickyNotes"
 
@@ -18,10 +19,7 @@ if __name__ == "__main__":
         sys.exit(0)
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
     root = tk.Tk()
-    # Windows Tk treats every non-space run as one word, so Ctrl+Arrow skips
-    # past punctuation. Load Tk's word procs, then make punctuation a boundary.
-    root.tk.eval("catch {tcl_endOfWord}")
-    root.tk.eval(r"set tcl_wordchars {\w}; set tcl_nonwordchars {\W}")
+    word_nav.install(root)
     app = ManagerWindow(root, instance)
     app.restore_open_stickers()
     root.protocol("WM_DELETE_WINDOW", app.on_closing)
